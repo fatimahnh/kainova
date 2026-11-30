@@ -1,0 +1,1 @@
+<svg {{ $attributes->merge(['viewBox' => '0 0 48 48', 'role' => 'img', 'aria-label' => 'Logo KAINOVA']) }}><use href="#kainova-logo"/></svg>
