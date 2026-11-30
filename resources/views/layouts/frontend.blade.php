@@ -10,7 +10,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-    {{-- Kalau project kamu pakai Vite/Tailwind build, hapus 2 tag script di bawah dan pindahkan config warna ke tailwind.config.js --}}
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -68,7 +67,6 @@
 </head>
 <body class="bg-white text-stone-900 antialiased">
 
-{{-- Simbol logo (dipakai oleh <x-logo>) --}}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
         <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FB923C"/><stop offset="1" stop-color="#EA580C"/></linearGradient>
@@ -83,18 +81,17 @@
 
 @php
     $r = fn ($name) => Route::has($name) ? route($name) : '#';
-   $nav = [
-    ['Home', url('/'), request()->is('/')],
-    ['Profil', $r('profil'), request()->routeIs('profil')],
-    ['Product', $r('produk'), request()->routeIs('produk*')],
-    ['Edukasi', $r('edukasi'), request()->routeIs('edukasi*')],
-    ['Dokumentasi', $r('dokumentasi'), request()->routeIs('dokumentasi')],
-    ['Prestasi', $r('prestasi'), request()->routeIs('prestasi')],
-    ['Alumni', $r('alumni'), request()->routeIs('alumni')],
-];
+    $nav = [
+        ['Home', url('/'), request()->is('/')],
+        ['Profil', $r('profil'), request()->routeIs('profil')],
+        ['Product', $r('produk'), request()->routeIs('produk*')],
+        ['Edukasi', $r('edukasi'), request()->routeIs('edukasi*')],
+        ['Dokumentasi', $r('dokumentasi'), request()->routeIs('dokumentasi')],
+        ['Prestasi', $r('prestasi'), request()->routeIs('prestasi')],
+        ['Alumni', $r('alumni'), request()->routeIs('alumni')],
+    ];
 @endphp
 
-{{-- ================= NAVBAR ================= --}}
 <header id="navbar" class="sticky top-0 z-50 bg-white/85 backdrop-blur border-b border-orange-100 transition-shadow">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-[72px] flex items-center justify-between">
         <a href="{{ url('/') }}" class="flex items-center gap-3">
@@ -131,22 +128,35 @@
 
 @php
     $contact = \App\Models\Kontak::first();
+
+    $socialUrl = function ($value, $base) {
+        $value = trim((string) $value);
+        if ($value === '') return null;
+        if (preg_match('#^https?://#i', $value)) return $value;
+        return $base . ltrim($value, '@/');
+    };
+
+    $instagram = $socialUrl($contact->instagram ?? null, 'https://www.instagram.com/');
+    $tiktok    = $socialUrl($contact->tiktok ?? null, 'https://www.tiktok.com/@');
+
+    if (filled($contact->maps_url ?? null)) {
+        $mapsLink = $contact->maps_url;
+    } elseif (filled($contact->alamat ?? null)) {
+        $mapsLink = 'https://www.google.com/maps/search/?api=1&query=' . urlencode($contact->alamat);
+    } else {
+        $mapsLink = 'https://www.google.com/maps/search/?api=1&query=SMKN+2+Karanganyar';
+    }
 @endphp
 
-
-{{-- ================= FOOTER ================= --}}
 <footer class="bg-stone-900 text-stone-300">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-8 grid md:grid-cols-2 lg:grid-cols-12 gap-10">
 
-        {{-- IDENTITAS KAINOVA --}}
-        <div class="lg:col-span-5">
+        <div class="lg:col-span-4">
             <div class="flex items-center gap-3">
                 <x-logo class="w-12 h-12" />
                 <div>
                     <b class="font-serif text-xl text-white">KAINOVA</b>
-                    <p class="text-[11px] font-bold text-orange-400 tracking-wider">
-                        SMKN 2 KARANGANYAR
-                    </p>
+                    <p class="text-[11px] font-bold text-orange-400 tracking-wider">SMKN 2 KARANGANYAR</p>
                 </div>
             </div>
 
@@ -154,17 +164,31 @@
                 Sistem Informasi Teknik Pembuatan Kain SMKN 2 Karanganyar.
                 Mengembangkan kreativitas dan inovasi produk tekstil berkelanjutan.
             </p>
+
+            @if ($instagram || $tiktok)
+                <div class="flex gap-3 mt-6">
+                    @if ($instagram)
+                        <a href="{{ $instagram }}" target="_blank" rel="noopener" aria-label="Instagram KAINOVA"
+                           class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 grid place-items-center text-stone-300 hover:bg-orange-500 hover:border-orange-500 hover:text-white transition">
+                            <i class="fa-brands fa-instagram"></i>
+                        </a>
+                    @endif
+                    @if ($tiktok)
+                        <a href="{{ $tiktok }}" target="_blank" rel="noopener" aria-label="TikTok KAINOVA"
+                           class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 grid place-items-center text-stone-300 hover:bg-orange-500 hover:border-orange-500 hover:text-white transition">
+                            <i class="fa-brands fa-tiktok"></i>
+                        </a>
+                    @endif
+                </div>
+            @endif
         </div>
 
-        {{-- TAUTAN CEPAT --}}
         <div class="lg:col-span-2">
             <h4 class="text-white font-bold mb-4">Tautan Cepat</h4>
-
             <ul class="space-y-2.5 text-sm">
                 @foreach ($nav as [$label, $href])
                     <li>
-                        <a href="{{ $href }}"
-                           class="hover:text-orange-400 transition">
+                        <a href="{{ $href }}" class="hover:text-orange-400 transition">
                             {{ $label === 'Profil' ? 'Profil Jurusan' : $label }}
                         </a>
                     </li>
@@ -172,40 +196,56 @@
             </ul>
         </div>
 
-        {{-- HUBUNGI KAMI --}}
-        <div class="lg:col-span-2">
+        <div class="lg:col-span-3">
             <h4 class="text-white font-bold mb-4">Hubungi Kami</h4>
 
             <ul class="space-y-3 text-sm text-stone-400">
 
-                {{-- ALAMAT --}}
                 @if ($contact && $contact->alamat)
                     <li class="flex gap-2">
                         <i class="fa-solid fa-location-dot w-5 mt-1 text-orange-400"></i>
-                        <span>{{ $contact->alamat }}</span>
+                        <a href="{{ $mapsLink }}" target="_blank" rel="noopener"
+                           class="hover:text-orange-400 transition">
+                            {{ $contact->alamat }}
+                        </a>
                     </li>
                 @endif
 
-                {{-- EMAIL --}}
                 @if ($contact && $contact->email)
                     <li class="flex gap-2">
                         <i class="fa-solid fa-envelope w-5 mt-1 text-orange-400"></i>
-                        <a href="mailto:{{ $contact->email }}"
-                           class="hover:text-orange-400 transition break-all">
+                        <a href="mailto:{{ $contact->email }}" class="hover:text-orange-400 transition break-all">
                             {{ $contact->email }}
                         </a>
                     </li>
                 @endif
 
-                {{-- WHATSAPP --}}
                 @if ($contact && $contact->whatsapp)
                     <li class="flex gap-2">
                         <i class="fa-brands fa-whatsapp w-5 mt-1 text-orange-400"></i>
                         <a href="https://wa.me/{{ preg_replace('/\D/', '', $contact->whatsapp) }}"
-                           target="_blank"
-                           rel="noopener"
-                           class="hover:text-orange-400 transition">
+                           target="_blank" rel="noopener" class="hover:text-orange-400 transition">
                             {{ $contact->whatsapp }}
+                        </a>
+                    </li>
+                @endif
+
+                @if ($instagram)
+                    <li class="flex gap-2">
+                        <i class="fa-brands fa-instagram w-5 mt-1 text-orange-400"></i>
+                        <a href="{{ $instagram }}" target="_blank" rel="noopener"
+                           class="hover:text-orange-400 transition break-all">
+                            {{ '@' . ltrim(basename(parse_url($instagram, PHP_URL_PATH) ?: ''), '@') }}
+                        </a>
+                    </li>
+                @endif
+
+                @if ($tiktok)
+                    <li class="flex gap-2">
+                        <i class="fa-brands fa-tiktok w-5 mt-1 text-orange-400"></i>
+                        <a href="{{ $tiktok }}" target="_blank" rel="noopener"
+                           class="hover:text-orange-400 transition break-all">
+                            {{ '@' . ltrim(basename(parse_url($tiktok, PHP_URL_PATH) ?: ''), '@') }}
                         </a>
                     </li>
                 @endif
@@ -213,35 +253,31 @@
             </ul>
         </div>
 
-        {{-- LOKASI KAMI --}}
         <div class="lg:col-span-3">
             <h4 class="text-white font-bold mb-4">Lokasi Kami</h4>
 
-            <div class="h-40 rounded-2xl overflow-hidden border border-white/10 bg-stone-800">
-
-                @if ($contact && $contact->maps_embed)
+            <div class="h-40 rounded-2xl overflow-hidden border border-white/10 bg-stone-800 [&_iframe]:w-full [&_iframe]:h-full [&_iframe]:border-0">
+                @if ($contact && $contact->maps_embed && str_contains($contact->maps_embed, '<iframe'))
                     {!! $contact->maps_embed !!}
                 @else
-                    <a href="https://www.google.com/maps/search/?api=1&query=SMKN+2+Karanganyar"
-                       target="_blank"
-                       rel="noopener"
+                    <a href="{{ $mapsLink }}" target="_blank" rel="noopener"
                        class="group relative grid place-items-center h-full">
-
                         <div class="text-center">
                             <i class="fa-solid fa-location-dot text-3xl text-orange-400 group-hover:-translate-y-1 transition"></i>
-                            <span class="block text-xs font-bold text-white mt-2">
-                                Buka di Google Maps
-                            </span>
+                            <span class="block text-xs font-bold text-white mt-2">Buka di Google Maps</span>
                         </div>
                     </a>
                 @endif
-
             </div>
+
+            <a href="{{ $mapsLink }}" target="_blank" rel="noopener"
+               class="inline-flex items-center gap-2 mt-3 text-xs font-bold text-orange-400 hover:text-orange-300 transition">
+                Buka di Google Maps <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </a>
         </div>
 
     </div>
 
-    {{-- COPYRIGHT --}}
     <div class="border-t border-white/10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-wrap justify-between gap-2 text-xs text-stone-500">
 
@@ -251,13 +287,8 @@
             </span>
 
             <span class="flex gap-4">
-                <a href="#" class="hover:text-orange-400 transition">
-                    Kebijakan Privasi
-                </a>
-
-                <a href="#" class="hover:text-orange-400 transition">
-                    Syarat &amp; Ketentuan
-                </a>
+                <a href="#" class="hover:text-orange-400 transition">Kebijakan Privasi</a>
+                <a href="#" class="hover:text-orange-400 transition">Syarat &amp; Ketentuan</a>
             </span>
 
         </div>
